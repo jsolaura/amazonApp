@@ -1,35 +1,67 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import CustomTabBar from '@/components/navigation/CustomTabBar'
+import { StyledTabs } from '@/components/navigation/tabs'
+import SearchBar from '@/components/SearchBar'
+import { Ionicons } from '@expo/vector-icons'
+import { router, Tabs } from 'expo-router'
+import { Text, View } from 'react-native'
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+const Layout = () => {
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+    <StyledTabs 
+      headerClassName="bg-dark"
+      tabBar={(props) => <CustomTabBar {...props} />}
+    >
+      <Tabs.Screen 
+        name="(index)" 
+        options={{ 
+          headerShown: false,
+          title: '',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home-outline" color={color} size={size} />
+          )
+        }}
+      />
+      <Tabs.Screen 
+        name="profile" 
+        options={{ 
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person-outline" color={color} size={size} />
+          )
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="cart"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          header: () => <SearchBar withBackButton={true} />,
+          tabBarIcon: ({ color, size }) => (
+            <View className="relative">
+              <Ionicons name="cart-outline" color={color} size={size} />
+              <View className="absolute -top-2 h-4 w-4 -right-4">
+                <Text className="text-md font-bold">0</Text>
+              </View>
+            </View>
+          ),
         }}
       />
-    </Tabs>
-  );
+      <Tabs.Screen 
+        name="more" 
+        options={{ 
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="menu-outline" color={color} size={size} />
+          )
+        }}
+      />
+      <Tabs.Screen
+        name="rufus"
+        listeners={{
+          tabPress: (e) => {
+            e.preventDefault();
+            router.push('/(modal)/rufus');
+          }
+        }}
+      />
+    </StyledTabs>
+  )
 }
+
+export default Layout
